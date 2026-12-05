@@ -1,0 +1,5 @@
+.venv/
+config.json
+state.json*
+worker.log
+worker.pid

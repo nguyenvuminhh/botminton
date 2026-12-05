@@ -1,6 +1,14 @@
 from mongoengine import (
-    Document, StringField, FloatField, ReferenceField, CASCADE, NULLIFY,
-    DateField, BooleanField, QuerySet
+    CASCADE,
+    NULLIFY,
+    BooleanField,
+    DateField,
+    DateTimeField,
+    Document,
+    FloatField,
+    QuerySet,
+    ReferenceField,
+    StringField,
 )
 
 from schemas.periods import Periods
@@ -14,6 +22,8 @@ class Sessions(Document):
     slots = FloatField(default=0.0)
     is_poll_open = BooleanField(default=False)
     telegram_poll_message_id = StringField()
+    telegram_poll_id = StringField()
+    poll_close_at = DateTimeField()
 
     meta = {
         "collection": "sessions",

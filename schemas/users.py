@@ -5,6 +5,7 @@ class Users(Document):
     telegram_user_name = StringField()
     full_name = StringField()
     is_admin = BooleanField(default=False)
+    chatgpt_opt_out = BooleanField(default=False)
 
     meta = {"collection": "users"}
 

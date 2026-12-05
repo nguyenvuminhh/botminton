@@ -1,5 +1,5 @@
 from schemas.users import Users
-from mongoengine import DoesNotExist, MultipleObjectsReturned
+from mongoengine import DoesNotExist, MultipleObjectsReturned, get_db
 from typing import Optional, List, Sequence, cast
 import logging
 
@@ -7,6 +7,16 @@ from config import ADMIN_USER_ID
 from utils.user import check_super_admin
 
 logger = logging.getLogger(__name__)
+
+
+def _remember_chatgpt_opt_out(user):
+    # Keep only stable identifiers so old MCP caches stay private after deletion.
+    get_db().chatgpt_privacy.update_one(
+        {"_id": str(user.telegram_id)},
+        {"$addToSet": {"user_ids": str(user.id)}},
+        upsert=True,
+    )
+
 
 class UserService:
     """Service class for user CRUD operations"""
@@ -25,9 +35,12 @@ class UserService:
                 telegram_id=telegram_id,
                 telegram_user_name=telegram_user_name,
                 full_name=full_name,
-                is_admin=is_admin
+                is_admin=is_admin,
+                chatgpt_opt_out=get_db().chatgpt_privacy.find_one({"_id":str(telegram_id)}) is not None
             )
             user.save()
+            if user.chatgpt_opt_out:
+                _remember_chatgpt_opt_out(user)
             logger.info(f"Created user with telegram_id: {telegram_id}")
             return user
 
@@ -60,13 +73,20 @@ class UserService:
             if 'full_name' in kwargs:
                 user.full_name = kwargs['full_name']
 
+            if 'chatgpt_opt_out' in kwargs:
+                user.chatgpt_opt_out = bool(kwargs['chatgpt_opt_out'])
+
             if 'is_admin' in kwargs:
                 user.is_admin = bool(kwargs['is_admin'])
 
             if check_super_admin(telegram_id):
                 user.is_admin = True
 
+            if user.chatgpt_opt_out:
+                _remember_chatgpt_opt_out(user)
             user.save()
+            if 'chatgpt_opt_out' in kwargs and not user.chatgpt_opt_out:
+                get_db().chatgpt_privacy.delete_one({"_id": str(user.telegram_id)})
             logger.info(f"Updated user with telegram_id: {telegram_id}")
             return user
 

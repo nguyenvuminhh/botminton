@@ -16,6 +16,7 @@ interface User {
   full_name: string | null
   is_admin: boolean
   is_super_admin: boolean
+  chatgpt_opt_out: boolean
 }
 interface CurrentUser {
   telegram_id: string
@@ -42,6 +43,7 @@ export default function Settings() {
   const [users, setUsers] = useState<User[]>([])
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
   const [userError, setUserError] = useState('')
+  const [privacySaving, setPrivacySaving] = useState<string | null>(null)
 
   function loadVenues() {
     api.get<Venue[]>('/venues').then((r) => setVenues(r.data))
@@ -113,6 +115,19 @@ export default function Settings() {
       loadUsers()
     } catch {
       setUserError('Only the super admin can change admin access')
+    }
+  }
+
+  async function handleToggleChatGPT(u: User) {
+    setUserError('')
+    setPrivacySaving(u.telegram_id)
+    try {
+      const { data } = await api.put<User>(`/users/${u.telegram_id}`, { chatgpt_opt_out: !u.chatgpt_opt_out })
+      setUsers((current) => current.map((player) => player.telegram_id === u.telegram_id ? data : player))
+    } catch {
+      setUserError('Could not save ChatGPT privacy setting. Please try again.')
+    } finally {
+      setPrivacySaving(null)
     }
   }
 
@@ -213,6 +228,7 @@ export default function Settings() {
         <div className="card-header"><h3>Players</h3></div>
         <p className="card-hint">
           Players register automatically when they interact with the Telegram bot.
+          Enable “Exclude from ChatGPT” to hide a player’s records and prevent ChatGPT actions on their data.
           {currentUser && !currentUser.is_super_admin ? ' Only the super admin can change admin access.' : ''}
         </p>
         {userError && <div className="error-banner">{userError}</div>}
@@ -224,6 +240,7 @@ export default function Settings() {
                 <th>Username</th>
                 <th>Full name</th>
                 <th>Admin</th>
+                <th>ChatGPT privacy</th>
               </tr>
             </thead>
             <tbody>
@@ -245,10 +262,24 @@ export default function Settings() {
                       </span>
                     </label>
                   </td>
+                  <td>
+                    <label className="checkbox-row">
+                      <input
+                        type="checkbox"
+                        checked={!!u.chatgpt_opt_out}
+                        disabled={privacySaving !== null}
+                        onChange={() => handleToggleChatGPT(u)}
+                        aria-label={`Exclude ${u.full_name || u.telegram_user_name || u.telegram_id} from ChatGPT`}
+                      />
+                      <span className={u.chatgpt_opt_out ? 'pill pill-accent' : 'muted text-small'}>
+                        {privacySaving === u.telegram_id ? 'Saving…' : 'Exclude from ChatGPT'}
+                      </span>
+                    </label>
+                  </td>
                 </tr>
               ))}
               {users.length === 0 && (
-                <tr><td colSpan={4} className="muted" style={{ textAlign: 'center', padding: 24 }}>No players yet.</td></tr>
+                <tr><td colSpan={5} className="muted" style={{ textAlign: 'center', padding: 24 }}>No players yet.</td></tr>
               )}
             </tbody>
           </table>

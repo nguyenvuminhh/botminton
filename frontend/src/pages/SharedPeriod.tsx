@@ -20,7 +20,7 @@ export default function SharedPeriod() {
   }, [token])
 
   return (
-    <div style={{ minHeight: '100svh', padding: '32px 16px 64px' }}>
+    <div className="shared-shell">
       <div style={{ maxWidth: 1400, margin: '0 auto' }}>
         <div className="page-header">
           <div

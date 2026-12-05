@@ -9,13 +9,18 @@ from telegram.ext import (
     ContextTypes,
     MessageHandler,
     PollAnswerHandler,
+    PollHandler,
     filters,
 )
 
 from commands.admin import add_venue, list_venues, set_schedule
 from commands.payments import confirm_paid, mark_paid, payment_status
-from commands.period_mgmt import add_shuttlecock, end_current_and_start_new_period, period_summary
-from commands.poll import close_poll, handle_poll_answer, open_poll
+from commands.period_mgmt import (
+    add_shuttlecock,
+    end_current_and_start_new_period,
+    period_summary,
+)
+from commands.poll import close_poll, handle_poll_answer, handle_poll_update, open_poll
 from commands.print_id import print_group_chat_id, print_user_id
 from commands.session_mgmt import (
     add_player,
@@ -39,7 +44,7 @@ PRIVATE = filters.ChatType.PRIVATE
 
 
 def _register(app: Application, command: str, handler_func, chat_filter) -> None:
-    app.add_handler(CommandHandler(command, operation_log_middleware(user_insertion_middleware(handler_func)), filters=chat_filter))
+    app.add_handler(CommandHandler(command, operation_log_middleware(user_insertion_middleware(handler_func)), filters=chat_filter & filters.UpdateType.MESSAGE))
 
 
 async def _upsert_on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -73,7 +78,7 @@ async def _unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 
 def build_application() -> Application:
-    app = ApplicationBuilder().token(BOT_TOKEN).build()
+    app = ApplicationBuilder().token(BOT_TOKEN).job_queue(None).build()
 
     if LOG_GROUP_CHAT_ID:
         handler = TelegramLogHandler(BOT_TOKEN, LOG_GROUP_CHAT_ID, level=logging.DEBUG)
@@ -104,7 +109,8 @@ def build_application() -> Application:
 
     app.add_error_handler(_error_handler)
     app.add_handler(PollAnswerHandler(handle_poll_answer))
+    app.add_handler(PollHandler(handle_poll_update))
     app.add_handler(MessageHandler(GROUP & filters.ALL, _upsert_on_message))
-    app.add_handler(MessageHandler(filters.COMMAND, _unknown_command))
+    app.add_handler(MessageHandler(filters.COMMAND & filters.UpdateType.MESSAGE, _unknown_command))
 
     return app

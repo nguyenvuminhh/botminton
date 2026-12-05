@@ -1,5 +1,6 @@
 import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -46,7 +47,28 @@ def _backfill_legacy_shuttlecock_batches() -> None:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Botminton Admin API")
+    from backend.mcp.settings import MCPSettings
+
+    mcp_settings = MCPSettings.from_env()
+    mcp_interface = None
+    if mcp_settings:
+        from backend.mcp.server import MCPInterface
+        mcp_interface = MCPInterface(mcp_settings)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        try:
+            await startup()
+            if mcp_interface:
+                async with mcp_interface.lifespan():
+                    yield
+            else:
+                yield
+        finally:
+            await shutdown()
+
+    app = FastAPI(title="Botminton Admin API", lifespan=lifespan)
+    app.state.mcp_interface = mcp_interface
 
     app.add_middleware(
         CORSMiddleware,
@@ -59,7 +81,6 @@ def create_app() -> FastAPI:
     # Bot application — only used in webhook mode
     _bot_app = None
 
-    @app.on_event("startup")
     async def startup():
         nonlocal _bot_app
         db_manager.connect()
@@ -75,7 +96,6 @@ def create_app() -> FastAPI:
             await _bot_app.bot.set_webhook(url=webhook_url, secret_token=WEBHOOK_SECRET or None)
             logger.info("Webhook registered: %s", webhook_url)
 
-    @app.on_event("shutdown")
     async def shutdown():
         if _bot_app:
             await _bot_app.stop()
@@ -107,6 +127,9 @@ def create_app() -> FastAPI:
     app.include_router(shuttlecocks.router, prefix="/api/shuttlecocks", tags=["shuttlecocks"])
     app.include_router(metadata.router, prefix="/api/metadata", tags=["metadata"])
     app.include_router(public.router, prefix="/api/public", tags=["public"])
+
+    if mcp_interface:
+        app.router.routes.extend(mcp_interface.routes)
 
     # Serve React build in production
     frontend_dist = os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")

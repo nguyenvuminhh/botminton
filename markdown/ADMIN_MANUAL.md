@@ -12,7 +12,7 @@ This is the week-to-week operating guide for admins.
 /openpoll
 ```
 
-Posts a YES/NO poll to the group for the next session. The poll auto-closes Thursday midnight UTC. Players vote to register their attendance.
+Posts a YES/NO poll for next Saturday, 15:00–17:00 at Unisport. Telegram closes it Thursday at 23:59 Europe/Helsinki, even if the bot restarts. The poll shows the closing time and date. A late opening defaults to closing at play start. ChatGPT can override the date, times, venue and closing timestamp in one `open_poll` call without changing preferences. Old expired polls no longer block a new week; players vote to register their own attendance.
 
 ---
 

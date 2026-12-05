@@ -95,7 +95,7 @@ class SessionService:
                             logger.error(f"Venue '{venue_id}' not found")
                             return None
 
-            for field in ('slots', 'is_poll_open', 'telegram_poll_message_id'):
+            for field in ('slots', 'is_poll_open', 'telegram_poll_message_id', 'telegram_poll_id', 'poll_close_at'):
                 if field in kwargs:
                     setattr(session, field, kwargs[field])
 

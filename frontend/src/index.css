@@ -82,9 +82,18 @@
   }
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  /* Keep scrolling in both directions without pinch or double-tap zoom. */
+  touch-action: pan-x pan-y;
+}
 
 html, body, #root { height: 100%; }
+
+html, body {
+  /* Prevent pulling past the page boundary from triggering a reload. */
+  overscroll-behavior-y: none;
+}
 
 body {
   margin: 0;
@@ -209,7 +218,24 @@ a:hover { text-decoration: underline; }
   margin: 0 auto;
 }
 @media (max-width: 900px) {
-  .app-shell { flex-direction: column; }
+  html, body, #root {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .app-shell {
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .main {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
   .sidebar {
     width: 100%;
     height: auto;
@@ -224,6 +250,13 @@ a:hover { text-decoration: underline; }
   .sidebar-footer { margin-top: 0; padding-top: 0; margin-left: auto; }
   .sidebar-user { display: none; }
   .page { padding: 20px 16px 48px; }
+  .table-wrap {
+    max-width: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .player-picker { overscroll-behavior: contain; }
+  .modal { max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain; }
 }
 
 .page-header {
@@ -351,6 +384,15 @@ a:hover { text-decoration: underline; }
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .input:disabled, .select:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (hover: none) and (pointer: coarse) {
+  input, select, textarea {
+    /* iOS zooms focused controls with text smaller than 16px.
+       Override compact controls, including inline font sizes. */
+    font-size: max(16px, 1em) !important;
+  }
+}
+
 .select { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
 
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
@@ -621,6 +663,11 @@ a:hover { text-decoration: underline; }
 
 /* ============ Login ============ */
 
+.shared-shell {
+  min-height: 100svh;
+  padding: 32px 16px 64px;
+}
+
 .login-shell {
   min-height: 100svh;
   display: grid;
@@ -712,7 +759,43 @@ a:hover { text-decoration: underline; }
 .number-editor .input { width: 66px; min-width: 0; padding: 6px; }
 .number-editor .btn { padding: 5px 8px; }
 
+@media (max-width: 900px) {
+  .shared-shell, .login-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media (max-width: 600px) {
+  .sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    overflow: visible;
+    padding: 8px 12px;
+    z-index: 10;
+  }
+  .sidebar-brand { padding: 0; font-size: 15px; }
+  .sidebar-brand-logo { width: 28px; height: 28px; }
+  .sidebar-footer { grid-column: 2; grid-row: 1; margin: 0; }
+  .nav-list {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .nav-item { justify-content: center; gap: 4px; padding: 8px 2px; font-size: 11px; }
+  .nav-glyph { width: auto; }
+  .page { padding: 12px; }
+  .page-header { gap: 8px; margin-bottom: 12px; }
+  .page-header h1 { font-size: 23px; }
+  .page-header-actions, .card-header-actions { margin-left: 0; flex-wrap: wrap; }
+  .card { padding: 12px; margin-bottom: 12px; }
+  .card-header { gap: 8px; margin-bottom: 12px; }
+  .field { min-width: 0; max-width: 100%; }
+  .form-row > .field { flex: 1 1 140px; }
   .player-panel .table th, .player-panel .table td { padding: 8px 4px; }
   .player-panel .number-editor { flex-wrap: wrap; }
   .player-panel .number-editor .input { width: 52px; }

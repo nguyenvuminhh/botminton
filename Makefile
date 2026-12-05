@@ -1,5 +1,5 @@
 connect:
-	ssh -i "~/.ssh/Botminton-Key.pem" ubuntu@ec2-13-60-32-167.eu-north-1.compute.amazonaws.com
+	ssh -i "$(HOME)/.ssh/id_ed25519" ubuntu@158.179.204.205
 
 redeploy:
 	docker rm -f botminton && \

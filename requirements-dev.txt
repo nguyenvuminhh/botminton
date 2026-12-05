@@ -2,3 +2,5 @@
 pre-commit
 ruff
 pyright
+mongomock
+playwright

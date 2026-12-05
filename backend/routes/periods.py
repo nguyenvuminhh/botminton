@@ -144,7 +144,7 @@ def add_period(body: CreatePeriodBody, _: str = Depends(require_admin)):
 
 @router.put("/{start_date}")
 def edit_period(start_date: str, body: UpdatePeriodBody, _: str = Depends(require_admin)):
-    kwargs = body.model_dump()
+    kwargs = body.model_dump(exclude_unset=True)
     p = update_period(start_date, **kwargs)
     if not p:
         raise HTTPException(status_code=404, detail="Period not found or update failed")

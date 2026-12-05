@@ -22,12 +22,14 @@ def serialize(u: Users) -> dict:
         "full_name": u.full_name,
         "is_admin": bool(u.is_admin) or check_super_admin(str(u.telegram_id)),
         "is_super_admin": check_super_admin(str(u.telegram_id)),
+        "chatgpt_opt_out": bool(getattr(u, "chatgpt_opt_out", False)),
     }
 
 
 class UpdateUserBody(BaseModel):
     telegram_user_name: str | None = None
     is_admin: bool | None = None
+    chatgpt_opt_out: bool | None = None
 
 
 @router.get("")

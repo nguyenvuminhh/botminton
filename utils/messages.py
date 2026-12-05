@@ -1,7 +1,9 @@
 from datetime import date
 from typing import Optional
+
 from models.period_money import PeriodMoneyReport
 from utils.date import format_to_dd_mm, get_next_day
+
 
 def get_day_of_the_week_name(day_index: int) -> str:
     """Get the name of the day of the week based on its index (0=Monday, 6=Sunday)."""
@@ -36,8 +38,8 @@ def get_period_closed_message(
         lines.append(f"{name} ({handle}) {p.period_money:.2f}")
     return "\n".join(lines)
 
-def get_poll_title(start_time: str, end_time: str, location: str, day_of_the_week_index: int) -> str:
-    target_day = format_to_dd_mm(get_next_day(date.today(), day_of_the_week_index))
+def get_poll_title(start_time: str, end_time: str, location: str, day_of_the_week_index: int, target_date: date | None = None) -> str:
+    target_day = format_to_dd_mm(target_date or get_next_day(date.today(), day_of_the_week_index))
     day_of_the_week_name = get_day_of_the_week_name(day_of_the_week_index)
 
     return f"{day_of_the_week_name} {target_day} {start_time} - {end_time} @ {location}"

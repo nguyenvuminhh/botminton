@@ -1,4 +1,6 @@
 .env
+.env.*
+.venv/
 .git
 __pycache__
 __local_data

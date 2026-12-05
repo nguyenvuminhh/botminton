@@ -1,0 +1,17 @@
+{
+  "region": "eu-stockholm-1",
+  "availability_domain_suffix": "AD-1",
+  "vcn_name": "primary-vcn",
+  "subnet_name": "public-subnet",
+  "image_build": "2026.09.18-0",
+  "ssh_public_key_path": "~/.ssh/id_ed25519.pub",
+  "display_name": "botminton-a1",
+  "shape_preferences": [
+    [
+      2,
+      12
+    ]
+  ],
+  "retry_seconds": 300,
+  "profile": "DEFAULT"
+}
